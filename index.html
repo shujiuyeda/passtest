@@ -324,7 +324,7 @@
 
   <div id="chgStepChange" style="display:none">
     <div class="success">✅ ログインしました。ここからパスワードを変えるよ。</div>
-    <p class="hint">まず「今のパスワード」欄をタップして、iPhoneに入れてもらおう。次に「新しいパスワード」欄をタップして、「<strong>強力なパスワードを使用</strong>」を選ぼう。新しいパスワードの欄は、入れ間違いを防ぐために2つあるよ。</p>
+    <p class="hint">まず「今のパスワード」欄をタップして、iPhoneに入れてもらおう。次に「新しいパスワード」欄をタップしよう。「強力なパスワードを使用しますか？」と出たら、「<strong>強力なパスワードを入力</strong>」をタップ。新しいパスワードの欄は、入れ間違いを防ぐために2つあるけれど、iPhoneが2つとも入れてくれるよ。</p>
     <form id="changeForm" onsubmit="onChange(event)" autocomplete="on">
       <label for="chg-email">メールアドレス（ログイン中）</label>
       <input type="email" id="chg-email" name="username" autocomplete="username" readonly style="background:#eef0f3;color:#555" required>
@@ -530,12 +530,12 @@ function onChange(e) {
   } else if (nw !== nw2) {
     resEl.innerHTML = '<div class="error">新しいパスワードが、2つの欄で違っています。2つの欄に同じものを入れてね。</div>';
   } else if (nw === cur) {
-    resEl.innerHTML = '<div class="error">新しいパスワードが、今のパスワードと同じです。「強力なパスワードを使用」で新しいものにしよう。</div>';
+    resEl.innerHTML = '<div class="error">新しいパスワードが、今のパスワードと同じです。「強力なパスワードを入力」で新しいものにしよう。</div>';
   } else {
     user.password = nw;
     user.changedAt = new Date().toISOString();
     setStore(store);
-    resEl.innerHTML = '<div class="success">✅ パスワードを変更しました。<br>iPhoneが「パスワードをアップデートしますか？」と聞いてきたら<strong>「パスワードをアップデート」</strong>を選んでね。<br>次はホームに戻って「② ログインを試す」で、新しいパスワードで入れるか確かめよう。</div>';
+    resEl.innerHTML = '<div class="success">✅ パスワードを変更しました。<br>新しいパスワードは、iPhoneが覚えてくれているよ。<br>次はホームに戻って「② ログインを試す」で、新しいパスワードで入れるか確かめよう。</div>';
   }
 }
 
