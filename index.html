@@ -360,9 +360,8 @@
 
   <div id="tfaStepSetup" style="display:none">
     <div class="success">✅ ログインしました。ここから2段階認証を設定するよ。</div>
-    <p class="hint"><strong>① 確認コードを、パスワードアプリに設定する</strong><br>下の青いボタンをタップしよう。パスワードアプリが開いたら、この練習サイトの項目を選んでね。</p>
-    <a class="otp-link" id="otpLink" href="#">確認コードをパスワードアプリに設定する</a>
-    <p class="hint">うまく開かないときは、下のQRコードを長押しして、「パスワード」に追加する項目を選ぼう。パソコンなど別の画面でこのページを見ているときは、iPhoneのカメラでQRコードを読み取ってね。</p>
+    <p class="hint"><strong>① 確認コードを、パスワードアプリに設定する</strong><br>下のQRコードを<strong>長押し</strong>しよう。メニューが出たら、「<strong>"パスワード"で確認コードを追加</strong>」をタップ。本物のサイトでも、QRコードが出たら同じように長押しするよ。</p>
+    <p class="hint">パソコンなど別の画面でこのページを見ているときは、iPhoneのカメラでQRコードを読み取ってね。</p>
     <div class="qr-box" id="qrBox"></div>
     <p class="hint" id="secretInfo"></p>
     <p class="hint"><strong>② 6桁の確認コードを入れて、確かめる</strong><br>下の欄をタップすると、キーボードの上に6桁の確認コードが出るよ。タップして入れよう（確認コードは30秒ごとに変わるよ）。</p>
@@ -624,9 +623,8 @@ function renderQR() {
   qr.addData(uri);
   qr.make();
   document.getElementById('qrBox').innerHTML = qr.createImgTag(5, 8);
-  document.getElementById('otpLink').href = uri;
   document.getElementById('secretInfo').innerHTML =
-    `どちらもうまくいかないときは、パスワードアプリの「確認コードを設定」→「設定キーを入力」に、この設定キーを入れてね: <code>${getStore().totpSecret}</code>`;
+    `うまくいかないときは、パスワードアプリの「確認コードを設定」→「設定キーを入力」に、この設定キーを入れてね: <code>${getStore().totpSecret}</code>`;
   startDebugLoop();
 }
 
