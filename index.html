@@ -243,7 +243,7 @@
   <div class="badge">本物のデータは使いません</div>
   <h1>🔐 パスワード練習場</h1>
   <p class="subtitle" style="margin-bottom:12px">Apple純正パスワードアプリの体験用サイト。安心して試してみてください。</p>
-  <p class="privacy">🔒 この練習サイトは、パスワードを集めていません。練習サイトは、入力されたものを外へ送りません。講師にも見えません。<br>練習サイトの登録は、あなたのiPhoneのSafariの中に置かれます。パスワードは、あなたのパスワードアプリに保存されます。iCloudを使っている方は、ご自分のほかのApple製品のパスワードアプリにも、同じものが入ります。<br>それでも心配な方は、このサイトにパスワードを入力するのはやめてください。</p>
+  <p class="privacy">🔒 この練習サイトは、パスワードを集めていません。練習サイトは、入力されたものを外へ送りません。講師にも見えません。<br>練習サイトの登録は、あなたのiPhoneのSafariの中に置かれます。パスワードは、あなたのパスワードアプリに保存されます。iCloudでパスワードを同期している方は、ご自分のほかのApple製品のパスワードアプリにも、同じものが入ります。<br>ふだん使っているパスワードは、練習サイトに入れないでください。<br>それでも心配な方は、このサイトにパスワードを入力するのはやめてください。</p>
 
   <button class="menu-item" onclick="show('register')">
     <span class="num">1</span><span class="label">新規登録から始める</span><span class="arrow">›</span>
@@ -474,7 +474,9 @@ function onLogin(e) {
   if (user && user.password === pw) {
     resEl.innerHTML = `<div class="success">🎉 ようこそ ${email} さん！<br>パスワードがキーボード上から「シュッ」と入った感覚、つかめた？</div>`;
   } else {
-    resEl.innerHTML = `<div class="error">ログインできませんでした。先に「① 新規登録」してね。</div>`;
+    resEl.innerHTML = user
+      ? `<div class="error">パスワードが合っていません。メールアドレス欄をタップして、iPhoneに入れてもらおう。</div>`
+      : `<div class="error">このメールアドレスは、まだ登録されていません。先に「① 新規登録」をしてね。</div>`;
   }
 }
 
@@ -510,7 +512,9 @@ function onChangeLogin(e) {
     prepareChange();
     window.scrollTo(0, 0);
   } else {
-    document.getElementById('chgLoginResult').innerHTML = '<div class="error">ログインできませんでした。先に「① 新規登録」をしてね。</div>';
+    document.getElementById('chgLoginResult').innerHTML = user
+      ? '<div class="error">パスワードが合っていません。メールアドレス欄をタップして、iPhoneに入れてもらおう。</div>'
+      : '<div class="error">このメールアドレスは、まだ登録されていません。先に「① 新規登録」をしてね。</div>';
   }
 }
 
