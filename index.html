@@ -309,19 +309,35 @@
 <div class="screen" id="change">
   <button class="back-btn" onclick="show('home')">‹ もどる</button>
   <h2>パスワードを変更する（練習）</h2>
-  <p class="hint">メールアドレスは、登録したものが最初から入っているよ。まず「今のパスワード」欄をタップして、iPhoneに入れてもらおう。次に「新しいパスワード」欄をタップして、「<strong>強力なパスワードを使用</strong>」を選ぼう。新しいパスワードの欄は、入れ間違いを防ぐために2つあるよ。</p>
-  <form id="changeForm" onsubmit="onChange(event)" autocomplete="on">
-    <label for="chg-email">メールアドレス</label>
-    <input type="email" id="chg-email" name="username" autocomplete="username" required>
-    <label for="chg-current">今のパスワード</label>
-    <input type="password" id="chg-current" name="password" autocomplete="current-password" required>
-    <label for="chg-new">新しいパスワード</label>
-    <input type="password" id="chg-new" name="new-password" autocomplete="new-password" required>
-    <label for="chg-new2">新しいパスワード（確認のため、もう一度）</label>
-    <input type="password" id="chg-new2" name="new-password-confirm" autocomplete="new-password" required>
-    <button type="submit" class="primary">パスワードを変更する</button>
-  </form>
-  <div id="changeResult"></div>
+
+  <div id="chgStepLogin">
+    <p class="hint"><strong>まずログインしよう。</strong>本物のサイトでも、パスワードを変えるときは、先にログインするよ。メールアドレス欄をタップして、iPhoneに入れてもらおう。</p>
+    <form id="chgLoginForm" onsubmit="onChangeLogin(event)" autocomplete="on">
+      <label for="chgl-email">メールアドレス</label>
+      <input type="email" id="chgl-email" name="username" autocomplete="username" required>
+      <label for="chgl-password">パスワード</label>
+      <input type="password" id="chgl-password" name="password" autocomplete="current-password" required>
+      <button type="submit" class="primary">ログイン</button>
+    </form>
+    <div id="chgLoginResult"></div>
+  </div>
+
+  <div id="chgStepChange" style="display:none">
+    <div class="success">✅ ログインしました。ここからパスワードを変えるよ。</div>
+    <p class="hint">まず「今のパスワード」欄をタップして、iPhoneに入れてもらおう。次に「新しいパスワード」欄をタップして、「<strong>強力なパスワードを使用</strong>」を選ぼう。新しいパスワードの欄は、入れ間違いを防ぐために2つあるよ。</p>
+    <form id="changeForm" onsubmit="onChange(event)" autocomplete="on">
+      <label for="chg-email">メールアドレス（ログイン中）</label>
+      <input type="email" id="chg-email" name="username" autocomplete="username" readonly style="background:#eef0f3;color:#555" required>
+      <label for="chg-current">今のパスワード</label>
+      <input type="password" id="chg-current" name="password" autocomplete="current-password" required>
+      <label for="chg-new">新しいパスワード</label>
+      <input type="password" id="chg-new" name="new-password" autocomplete="new-password" required>
+      <label for="chg-new2">新しいパスワード（確認のため、もう一度）</label>
+      <input type="password" id="chg-new2" name="new-password-confirm" autocomplete="new-password" required>
+      <button type="submit" class="primary">パスワードを変更する</button>
+    </form>
+    <div id="changeResult"></div>
+  </div>
 </div>
 
 <!-- 2FA設定 -->
@@ -465,20 +481,36 @@ function onLogin(e) {
 // ============================
 // パスワード変更
 // ============================
+let chgLoggedIn = null;
 function prepareChange() {
   const store = getStore();
-  const emails = Object.keys((store && store.users) || {});
-  const el = document.getElementById('chg-email');
-  if (emails.length) {
-    el.value = emails[emails.length - 1];
-    el.readOnly = true;
-    el.style.background = '#eef0f3';
-    el.style.color = '#555';
+  const ok = chgLoggedIn && store.users && store.users[chgLoggedIn];
+  if (!ok) chgLoggedIn = null;
+  document.getElementById('chgStepLogin').style.display = ok ? 'none' : '';
+  document.getElementById('chgStepChange').style.display = ok ? '' : 'none';
+  if (ok) {
+    document.getElementById('chg-email').value = chgLoggedIn;
   } else {
-    el.value = '';
-    el.readOnly = false;
-    el.style.background = '';
-    el.style.color = '';
+    document.getElementById('chgLoginForm').reset();
+    document.getElementById('chgLoginResult').innerHTML = '';
+  }
+  document.getElementById('changeForm').reset();
+  if (ok) document.getElementById('chg-email').value = chgLoggedIn;
+  document.getElementById('changeResult').innerHTML = '';
+}
+
+function onChangeLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('chgl-email').value.trim();
+  const pw = document.getElementById('chgl-password').value;
+  const store = getStore();
+  const user = store.users && store.users[email];
+  if (user && user.password === pw) {
+    chgLoggedIn = email;
+    prepareChange();
+    window.scrollTo(0, 0);
+  } else {
+    document.getElementById('chgLoginResult').innerHTML = '<div class="error">ログインできませんでした。先に「① 新規登録」をしてね。</div>';
   }
 }
 
