@@ -112,6 +112,7 @@
     cursor: pointer;
   }
   button.primary:active { opacity: 0.85; }
+  a.otp-link { display:block; text-align:center; background: var(--blue, #007aff); color:#fff; font-weight:600; font-size:17px; padding:14px; border-radius:12px; text-decoration:none; margin: 8px 0 16px; }
   button.primary:disabled { background: #c7c7cc; }
   button.secondary {
     width: 100%;
@@ -343,23 +344,39 @@
 <!-- 2FA設定 -->
 <div class="screen" id="twofaSetup">
   <button class="back-btn" onclick="show('home')">‹ もどる</button>
-  <h2>2段階認証を設定（練習）</h2>
-  <p class="hint">下のQRコードを、iPhoneのパスワードアプリで読み取ります。<br>
-  <strong>パスワード</strong>アプリ → 練習サイト → <code>確認コードを設定</code> →
-  <code>QRコードをスキャン</code> → このページのQRをカメラで読み取り。</p>
-  <div class="qr-box" id="qrBox"></div>
-  <p class="hint" id="secretInfo"></p>
-  <p class="hint">読み取ったら、下に出てる6桁を入力してテストしてみよう（30秒ごとに変わる）。</p>
-  <label for="verify-code">確認コード（6桁）</label>
-  <input type="text" id="verify-code" name="otp" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-  <button class="primary" onclick="verifyTOTP()">確認する</button>
-  <div id="verifyResult"></div>
-  <div class="totp-display" style="display:none" id="debugBox">
-    <div class="timer">今このサイトが期待してる6桁（30秒で変わる）</div>
-    <div class="code" id="debugCode">------</div>
-    <div class="timer" id="debugTimer">残り --秒</div>
+  <h2>2段階認証を設定する（練習）</h2>
+
+  <div id="tfaStepLogin">
+    <p class="hint"><strong>まずログインしよう。</strong>本物のサイトでも、2段階認証の設定は、ログインしてから行うよ。メールアドレス欄をタップして、iPhoneに入れてもらおう。</p>
+    <form id="tfaLoginForm" onsubmit="onTfaSetupLogin(event)" autocomplete="on">
+      <label for="tfs-email">メールアドレス</label>
+      <input type="email" id="tfs-email" name="username" autocomplete="username" required>
+      <label for="tfs-password">パスワード</label>
+      <input type="password" id="tfs-password" name="password" autocomplete="current-password" required>
+      <button type="submit" class="primary">ログイン</button>
+    </form>
+    <div id="tfaLoginResult"></div>
   </div>
-  <button class="secondary" onclick="toggleDebug()">サイト側の正解コードを見る（デバッグ）</button>
+
+  <div id="tfaStepSetup" style="display:none">
+    <div class="success">✅ ログインしました。ここから2段階認証を設定するよ。</div>
+    <p class="hint"><strong>① 確認コードを、パスワードアプリに設定する</strong><br>下の青いボタンをタップしよう。パスワードアプリが開いたら、この練習サイトの項目を選んでね。</p>
+    <a class="otp-link" id="otpLink" href="#">確認コードをパスワードアプリに設定する</a>
+    <p class="hint">うまく開かないときは、下のQRコードを長押しして、「パスワード」に追加する項目を選ぼう。パソコンなど別の画面でこのページを見ているときは、iPhoneのカメラでQRコードを読み取ってね。</p>
+    <div class="qr-box" id="qrBox"></div>
+    <p class="hint" id="secretInfo"></p>
+    <p class="hint"><strong>② 6桁の確認コードを入れて、確かめる</strong><br>下の欄をタップすると、キーボードの上に6桁の確認コードが出るよ。タップして入れよう（確認コードは30秒ごとに変わるよ）。</p>
+    <label for="verify-code">確認コード（6桁）</label>
+    <input type="text" id="verify-code" name="otp" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+    <button class="primary" onclick="verifyTOTP()">確認する</button>
+    <div id="verifyResult"></div>
+    <div class="totp-display" style="display:none" id="debugBox">
+      <div class="timer">いまの正しい6桁（30秒で変わる）</div>
+      <div class="code" id="debugCode">------</div>
+      <div class="timer" id="debugTimer">残り --秒</div>
+    </div>
+    <button class="secondary" onclick="toggleDebug()">正しい6桁を見る（答え合わせ）</button>
+  </div>
 </div>
 
 <!-- 2FAログイン -->
@@ -409,7 +426,7 @@ function show(name) {
   const el = document.getElementById(name);
   if (el) el.classList.add('active');
   window.scrollTo(0, 0);
-  if (name === 'twofaSetup') renderQR();
+  if (name === 'twofaSetup') prepareTfaSetup();
   if (name === 'advisory') renderAdvisory();
   if (name === 'change') prepareChange();
 }
@@ -561,12 +578,43 @@ function ensureTOTP() {
   }
   totp = new OTPAuth.TOTP({
     issuer: 'パスワード練習場',
-    label: 'practice@example.com',
+    label: chgLoggedIn || Object.keys(store.users || {}).pop() || 'practice@example.com',
     algorithm: 'SHA1',
     digits: 6,
     period: 30,
     secret: OTPAuth.Secret.fromBase32(store.totpSecret)
   });
+}
+
+function prepareTfaSetup() {
+  const store = getStore();
+  const ok = chgLoggedIn && store.users && store.users[chgLoggedIn];
+  if (!ok) chgLoggedIn = null;
+  document.getElementById('tfaStepLogin').style.display = ok ? 'none' : '';
+  document.getElementById('tfaStepSetup').style.display = ok ? '' : 'none';
+  if (ok) {
+    totp = null;
+    renderQR();
+  } else {
+    document.getElementById('tfaLoginForm').reset();
+    document.getElementById('tfaLoginResult').innerHTML = '';
+  }
+}
+function onTfaSetupLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('tfs-email').value.trim();
+  const pw = document.getElementById('tfs-password').value;
+  const store = getStore();
+  const user = store.users && store.users[email];
+  if (user && user.password === pw) {
+    chgLoggedIn = email;
+    prepareTfaSetup();
+    window.scrollTo(0, 0);
+  } else {
+    document.getElementById('tfaLoginResult').innerHTML = user
+      ? '<div class="error">パスワードが合っていません。メールアドレス欄をタップして、iPhoneに入れてもらおう。</div>'
+      : '<div class="error">このメールアドレスは、まだ登録されていません。先に「① 新規登録」をしてね。</div>';
+  }
 }
 
 function renderQR() {
@@ -576,8 +624,9 @@ function renderQR() {
   qr.addData(uri);
   qr.make();
   document.getElementById('qrBox').innerHTML = qr.createImgTag(5, 8);
+  document.getElementById('otpLink').href = uri;
   document.getElementById('secretInfo').innerHTML =
-    `読み取れないときの手動入力用シークレット: <code>${getStore().totpSecret}</code>`;
+    `どちらもうまくいかないときは、パスワードアプリの「確認コードを設定」→「設定キーを入力」に、この設定キーを入れてね: <code>${getStore().totpSecret}</code>`;
   startDebugLoop();
 }
 
