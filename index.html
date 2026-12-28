@@ -309,7 +309,7 @@
 <div class="screen" id="change">
   <button class="back-btn" onclick="show('home')">‹ もどる</button>
   <h2>パスワードを変更する（練習）</h2>
-  <p class="hint">まずメールアドレス欄をタップして、今のパスワードを入れてもらおう。次に「新しいパスワード」欄をタップして、「<strong>強力なパスワードを使用</strong>」を選ぼう。</p>
+  <p class="hint">まずメールアドレス欄をタップして、今のパスワードを入れてもらおう。次に「新しいパスワード」欄をタップして、「<strong>強力なパスワードを使用</strong>」を選ぼう。新しいパスワードの欄は、入れ間違いを防ぐために2つあるよ。</p>
   <form id="changeForm" onsubmit="onChange(event)" autocomplete="on">
     <label for="chg-email">メールアドレス</label>
     <input type="email" id="chg-email" name="username" autocomplete="username" required>
@@ -317,6 +317,8 @@
     <input type="password" id="chg-current" name="password" autocomplete="current-password" required>
     <label for="chg-new">新しいパスワード</label>
     <input type="password" id="chg-new" name="new-password" autocomplete="new-password" required>
+    <label for="chg-new2">新しいパスワード（確認のため、もう一度）</label>
+    <input type="password" id="chg-new2" name="new-password-confirm" autocomplete="new-password" required>
     <button type="submit" class="primary">パスワードを変更する</button>
   </form>
   <div id="changeResult"></div>
@@ -467,6 +469,7 @@ function onChange(e) {
   const email = document.getElementById('chg-email').value.trim();
   const cur = document.getElementById('chg-current').value;
   const nw = document.getElementById('chg-new').value;
+  const nw2 = document.getElementById('chg-new2').value;
   const store = getStore();
   const user = store.users && store.users[email];
   const resEl = document.getElementById('changeResult');
@@ -474,6 +477,8 @@ function onChange(e) {
     resEl.innerHTML = '<div class="error">このメールアドレスは、まだ登録されていません。先に「① 新規登録」をしてね。</div>';
   } else if (user.password !== cur) {
     resEl.innerHTML = '<div class="error">今のパスワードが合っていません。メールアドレス欄をタップして、iPhoneに入れてもらおう。</div>';
+  } else if (nw !== nw2) {
+    resEl.innerHTML = '<div class="error">新しいパスワードが、2つの欄で違っています。2つの欄に同じものを入れてね。</div>';
   } else if (nw === cur) {
     resEl.innerHTML = '<div class="error">新しいパスワードが、今のパスワードと同じです。「強力なパスワードを使用」で新しいものにしよう。</div>';
   } else {
